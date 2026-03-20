@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Race</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Фоновый шум и следы от шин -->
+    <div class="background-noise"></div>
+    <div class="tire-marks left-marks"></div>
+    <div class="tire-marks right-marks"></div>
+    
+    <!-- Главное меню -->
+    <div class="menu" id="mainMenu">
+        <div class="menu-content">
+            <h1 class="game-title">
+                <span class="title-top">STREET</span>
+                <span class="title-bottom">RACE</span>
+            </h1>
+            
+            <div class="menu-buttons">
+                <button class="menu-btn start-btn" onclick="showGame()">
+                    <span class="btn-text">НАЧАТЬ ЗАЕЗД</span>
+                    <span class="btn-icon">🏁</span>
+                </button>
+                
+                <button class="menu-btn rules-btn" onclick="showRules()">
+                    <span class="btn-text">ПРАВИЛА</span>
+                    <span class="btn-icon">📋</span>
+                </button>
+                
+                <button class="menu-btn records-btn" onclick="showRecords()">
+                    <span class="btn-text">РЕКОРДЫ</span>
+                    <span class="btn-icon">🏆</span>
+                </button>
+            </div>
+            
+            <div class="road-lines"></div>
+        </div>
+    </div>
+
+    <!-- Меню правил -->
+    <div class="menu" id="rulesMenu" style="display: none;">
+        <div class="menu-content">
+            <h2 class="menu-subtitle">ПРАВИЛА ЗАЕЗДА</h2>
+            
+            <div class="rules-grid">
+                <div class="rule-item">
+                    <span class="rule-icon">← →</span>
+                    <p>Управление машиной</p>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">⛽</span>
+                    <p>Собирайте топливо</p>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">💥</span>
+                    <p>Избегайте красных машин</p>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">⏱️</span>
+                    <p>Время записывается в рекорды</p>
+                </div>
+            </div>
+            
+            <button class="back-btn" onclick="showMainMenu()">
+                <span class="btn-icon">←</span>
+                <span>НАЗАД</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Меню рекордов -->
+    <div class="menu" id="recordsMenu" style="display: none;">
+        <div class="menu-content">
+            <h2 class="menu-subtitle">ТАБЛИЦА РЕКОРДОВ</h2>
+            
+            
+            <div class="records-list" id="recordsTable">
+                
+            </div>
+            
+            <button class="back-btn" onclick="showMainMenu()">
+                <span class="btn-icon">←</span>
+                <span>НАЗАД</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Контейнер игры -->
+    <div class="game-container" id="gameContainer" style="display: none;">
+        <!-- Контейнер для предупреждений -->
+        <div id="warningContainer" style="position: absolute; top: 100px; left: 0; right: 0; z-index: 20; pointer-events: none; display: flex; justify-content: center;"></div>
+        
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Интерфейс игры -->
+        <div class="stats">
+            <div class="stat fuel-stat">
+                <span class="stat-icon">⛽</span>
+                <span class="stat-value" id="fuelValue">100</span>
+            </div>
+            <div class="stat time-stat">
+                <span class="stat-icon">⏱️</span>
+                <span class="stat-value" id="timeValue">00:00</span>
+            </div>
+        </div>
+        
+        <div class="fuel-bar">
+            <div class="fuel-fill" id="fuelFill" style="width: 100%"></div>
+        </div>
+
+        <!-- Спидометр -->
+        <div class="speedometer">
+            <span class="speed-value" id="speedValue">60</span>
+            <span class="speed-label">km/h</span>
+        </div>
+    </div>
+
+    <!-- Меню штрафа -->
+    <div class="menu" id="fineMenu" style="display: none;">
+        <div class="menu-content">
+            <h2 class="menu-subtitle" style="color: #ff4444;">ШТРАФ</h2>
+            <div class="result-box">
+                <span class="result-label">СУММА ШТРАФА</span>
+                <span class="result-value" id="fineAmount">500$</span>
+            </div>
+            <div class="result-box">
+                <span class="result-label">ПРИЧИНА</span>
+                <span class="result-value" id="fineReason">Превышение скорости</span>
+            </div>
+            
+            <div class="gameover-buttons">
+                <button class="menu-btn restart-btn" onclick="restartGame()">
+                    <span class="btn-icon">↻</span>
+                    <span>ИГРАТЬ СНОВА</span>
+                </button>
+                
+                <button class="menu-btn menu-main-btn" onclick="showMainMenu()">
+                    <span class="btn-icon">🏠</span>
+                    <span>ГЛАВНОЕ МЕНЮ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Меню окончания игры -->
+    <div class="menu" id="gameOverMenu" style="display: none;">
+        <div class="menu-content">
+            <h2 class="gameover-title">ЗАЕЗД ОКОНЧЕН</h2>
+            
+            <div class="result-box">
+                <span class="result-label">ВАШЕ ВРЕМЯ</span>
+                <span class="result-value" id="finalTime">00:00</span>
+            </div>
+            
+            <div class="result-box">
+                <span class="result-label">НОВЫЙ РЕКОРД?</span>
+                <span class="result-value" id="newRecord">⚡</span>
+            </div>
+            
+            <div class="gameover-buttons">
+                <button class="menu-btn restart-btn" onclick="restartGame()">
+                    <span class="btn-icon">↻</span>
+                    <span>ИГРАТЬ СНОВА</span>
+                </button>
+                
+                <button class="menu-btn menu-main-btn" onclick="showMainMenu()">
+                    <span class="btn-icon">🏠</span>
+                    <span>ГЛАВНОЕ МЕНЮ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
